@@ -1,72 +1,164 @@
-import { useEffect, useState } from "react";
-import { Sprout } from "lucide-react";
-import api from "./services/api";
-import "./App.css";
+import {
+    Routes,
+    Route
+} from "react-router-dom";
 
-function App() {
+import ProtectedRoute
+    from "./components/ProtectedRoute";
 
-    const [status, setStatus] = useState("loading");
+import DashboardLayout
+    from "./layouts/DashboardLayout";
 
-    useEffect(() => {
-        api.get("/health")
-            .then((response) => {
-                setStatus(
-                    response.data.success
-                        ? "connected"
-                        : "error"
-                );
-            })
-            .catch((error) => {
-                console.error(error);
-                setStatus("error");
-            });
-    }, []);
+import Home from "./pages/Home";
+
+import Login from "./pages/Login";
+
+import Register from "./pages/Register";
+
+import NotFound from "./pages/NotFound";
+
+import FarmerDashboard
+    from "./pages/farmer/FarmerDashboard";
+
+import CreateBatch
+    from "./pages/farmer/CreateBatch";
+
+import BatchDetails
+    from "./pages/farmer/BatchDetails";
+
+import DistributorDashboard
+    from "./pages/distributor/DistributorDashboard";
+
+import RetailerDashboard
+    from "./pages/retailer/RetailerDashboard";
+
+import AdminDashboard
+    from "./pages/admin/AdminDashboard";
+
+import VerifyProduct
+    from "./pages/consumer/VerifyProduct";
+
+export default function App() {
 
     return (
-        <main className="container">
 
-            <div className="card">
+        <Routes>
 
-                <Sprout size={70} color="#16a34a" />
+            {/* PUBLIC ROUTES */}
 
-                <h1>AgriTrace</h1>
+            <Route path="/" element={<Home />} />
 
-                <p className="tagline">
-                    From Farm to Table, Trust Every Step.
-                </p>
+            <Route
+                path="/login"
+                element={<Login />}
+            />
 
-                <p>Team HashCrew | UniHack 2026</p>
+            <Route
+                path="/register"
+                element={<Register />}
+            />
 
-                <hr />
+            <Route
+                path="/verify"
+                element={<VerifyProduct />}
+            />
 
-                <h3>System Status</h3>
+            <Route
+                path="/verify/:batchCode"
+                element={<VerifyProduct />}
+            />
 
-                <div className="status">
-                    Frontend: ✅ Running
-                </div>
+            {/* FARMER ROUTES */}
 
-                <div className="status">
-                    Backend & Database: {
-                        status === "loading"
-                            ? "⏳ Checking..."
-                            : status === "connected"
-                                ? "✅ Connected"
-                                : "❌ Connection Failed"
-                    }
-                </div>
+            <Route
+                element={
+                    <ProtectedRoute roles={["FARMER"]} />
+                }
+            >
 
-                <div className="status">
-                    Blockchain: ⏳ Pending
-                </div>
+                <Route element={<DashboardLayout />}>
 
-                <footer>
-                    Phase 01 - Project Initialization
-                </footer>
+                    <Route
+                        path="/farmer"
+                        element={<FarmerDashboard />}
+                    />
 
-            </div>
+                    <Route
+                        path="/farmer/batches/new"
+                        element={<CreateBatch />}
+                    />
 
-        </main>
+                    <Route
+                        path="/farmer/batches/:id"
+                        element={<BatchDetails />}
+                    />
+
+                </Route>
+
+            </Route>
+
+            {/* DISTRIBUTOR ROUTES */}
+
+            <Route
+                element={
+                    <ProtectedRoute roles={["DISTRIBUTOR"]} />
+                }
+            >
+
+                <Route element={<DashboardLayout />}>
+
+                    <Route
+                        path="/distributor"
+                        element={<DistributorDashboard />}
+                    />
+
+                </Route>
+
+            </Route>
+
+            {/* RETAILER ROUTES */}
+
+            <Route
+                element={
+                    <ProtectedRoute roles={["RETAILER"]} />
+                }
+            >
+
+                <Route element={<DashboardLayout />}>
+
+                    <Route
+                        path="/retailer"
+                        element={<RetailerDashboard />}
+                    />
+
+                </Route>
+
+            </Route>
+
+            {/* ADMIN ROUTES */}
+
+            <Route
+                element={
+                    <ProtectedRoute roles={["ADMIN"]} />
+                }
+            >
+
+                <Route element={<DashboardLayout />}>
+
+                    <Route
+                        path="/admin"
+                        element={<AdminDashboard />}
+                    />
+
+                </Route>
+
+            </Route>
+
+            <Route
+                path="*"
+                element={<NotFound />}
+            />
+
+        </Routes>
     );
 }
-
-export default App;
